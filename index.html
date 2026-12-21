@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>慢游手记｜把旅途写成故事</title>
+  <link rel="stylesheet" href="styles.css?v=20261221">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" aria-label="慢游手记首页">
+      <img class="brand-mark" src="route-icon.svg" alt="">
+      <span>慢游手记</span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a class="active" href="#journal">旅行记录</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <!-- class 用于样式，id 用于 JS 绑定事件，button 为普通按钮，不会触发表单提交 -->
+      <button class="admin-entry" id="admin-entry" type="button">
+        管理员登录
+      </button>
+      <a class="avatar" href="#new-entry" aria-label="新增旅行记录">+</a>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="cloud-auth section" aria-label="云端账号登录">
+      <!-- //未登录状态，具体的隐藏与展示由js决定 -->
+      <div id="auth-signed-out">
+        <h2>登录后同步你的旅行记忆</h2>
+        <p class="muted">
+          使用你在 Supabase Authentication 中创建的管理员邮箱和密码。
+        </p>
+        <form id="login-form" class="cloud-login-form">
+          <!-- autocomplete 方便自动填充；type="email" 由浏览器做邮箱格式校验 -->
+          <input
+            class="text-input"
+            id="login-email"
+            type="email"
+            placeholder="管理员邮箱"
+            autocomplete="username"
+            required
+          >
+          <!-- //type="password" 输入内容会显示为圆点或星号，不显示明文 -->
+          <!-- //autocomplete 同样可以自动填充 -->
+          <input type="password"
+            class="text-input"
+            id="login-password"
+            placeholder="管理员密码"
+            autocomplete="current-password"
+            required
+          >
+          <button class="button button-dark" type="submit">登录并同步</button>
+        </form>
+      </div>
+
+      <!-- /已登录界面，display:none初始不显示，登陆成功后显示 -->
+      <div id="auth-signed-in" hidden>
+        <p>已登录：<strong id="account-email"></strong></p>
+        <button class="button button-dark" id="logout-button" type="button">退出登录</button>
+      </div>
+
+      <p id="cloud-status" class="muted" role="status" aria-live="polite">
+        请先登录以访问云端旅行记录。
+      </p>
+    </section>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">A JOURNAL OF YOUR JOURNEYS</p>
+        <h1 id="hero-title">
+          沿途的风景，<br>
+          <em>和当时的自己</em>
+        </h1>
+        <p class="hero-text">
+          上传照片，标记去过的地方，记下旅途中不想忘记的瞬间。
+        </p>
+        <a class="button button-light" href="#new-entry">
+          写下这段旅程 <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="hero-note">
+        <span class="note-line"></span>
+        <span>每一段路，都值得被记住</span>
+      </div>
+    </section>
+
+    <section class="section intro" id="journal">
+      <div>
+        <p class="eyebrow">YOUR TRAVEL STORIES</p>
+        <h2>
+          旅行不是打卡，<br>
+          是留下自己的故事。
+        </h2>
+      </div>
+      <p class="intro-copy">
+        每一张照片、一个地点、一段感悟，都会成为专属于你的旅行记忆。
+        登录后，记录和照片将同步保存在云端。
+      </p>
+    </section>
+
+    <section class="section map-section" aria-labelledby="map-title">
+      <div class="map-heading">
+        <div>
+          <p class="eyebrow">PLACES YOU HAVE BEEN</p>
+          <h2 id="map-title">我的旅行足迹</h2>
+          <p class="muted">选择旅行所在省份，记录就会汇总到这里。</p>
+        </div>
+        <div class="map-stats">
+          <strong id="visited-province-count">0</strong>
+          <span>个省级地区留下足迹</span>
+        </div>
+      </div>
+      <div class="province-list" id="province-list"></div>
+    </section>
+
+    <section class="section journal-section" aria-labelledby="journal-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">MEMORY ARCHIVE</p>
+          <h2 id="journal-title">
+            我的旅途片段 <span class="count" id="entry-count">00</span>
+          </h2>
+        </div>
+      </div>
+
+      <div id="journal-grid" class="journal-grid" aria-live="polite"></div>
+
+      <div id="empty-state" class="empty-state">
+        <span class="empty-icon">✳</span>
+        <h3>还没有旅行记录</h3>
+        <p>从一个地点、一张照片和一句感悟开始，记录旅途里的小小瞬间。</p>
+        <a class="text-link" href="#new-entry">
+          创建第一篇记录 <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="form-wrap" id="new-entry" hidden>
+      <div class="section entry-section">
+        <div class="form-heading">
+          <div>
+            <p class="eyebrow">A NEW MEMORY</p>
+            <h2>记下此刻</h2>
+            <p class="muted">
+              不必写得很完整，真实的感受就是最好的记录。
+            </p>
+          </div>
+          <span class="form-stamp">TRAVEL<br>NOTE</span>
+        </div>
+
+        <form id="entry-form" class="entry-form">
+          <div class="form-main">
+            <label class="field-label" for="entry-title">
+              给这段回忆起个标题 <span>必填</span>
+            </label>
+            <input
+              class="text-input title-input"
+              id="entry-title"
+              name="title"
+              maxlength="50"
+              placeholder="例如：在西湖边等一场日落"
+              required
+            >
+
+            <div class="field-row">
+              <label class="field-group">
+                <span class="field-label">旅行省份 <span>必填</span></span>
+                <select
+                  class="text-input"
+                  id="entry-province"
+                  name="province"
+                  required
+                >
+                  <option value="">请选择省份</option>
+                  <option>北京</option>
+                  <option>天津</option>
+                  <option>河北</option>
+                  <option>山西</option>
+                  <option>内蒙古</option>
+                  <option>辽宁</option>
+                  <option>吉林</option>
+                  <option>黑龙江</option>
+                  <option>上海</option>
+                  <option>江苏</option>
+                  <option>浙江</option>
+                  <option>安徽</option>
+                  <option>福建</option>
+                  <option>江西</option>
+                  <option>山东</option>
+                  <option>河南</option>
+                  <option>湖北</option>
+                  <option>湖南</option>
+                  <option>广东</option>
+                  <option>广西</option>
+                  <option>海南</option>
+                  <option>重庆</option>
+                  <option>四川</option>
+                  <option>贵州</option>
+                  <option>云南</option>
+                  <option>西藏</option>
+                  <option>陕西</option>
+                  <option>甘肃</option>
+                  <option>青海</option>
+                  <option>宁夏</option>
+                  <option>新疆</option>
+                  <option>台湾</option>
+                  <option>香港</option>
+                  <option>澳门</option>
+                </select>
+              </label>
+
+              <label class="field-group">
+                <span class="field-label">具体地点 <span>必填</span></span>
+                <input
+                  class="text-input"
+                  id="entry-location"
+                  name="location"
+                  maxlength="80"
+                  placeholder="城市或景点"
+                  required
+                >
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field-group">
+                <span class="field-label">旅行日期</span>
+                <input
+                  class="text-input"
+                  id="entry-date"
+                  name="date"
+                  type="date"
+                >
+              </label>
+            </div>
+
+            <input id="edit-entry-id" type="hidden" value="">
+
+            <textarea
+              class="text-input reflection-input"
+              id="entry-mood"
+              name="reflection"
+              maxlength="1000"
+              rows="5"
+              placeholder="那一刻看见了什么？有什么想记住的感受？"
+              required
+            ></textarea>
+
+            <div class="form-bottom">
+              <span class="char-count">
+                <span id="char-count">0</span> / 1000
+              </span>
+              <button class="button button-dark" type="submit">
+                保存这段回忆 <span aria-hidden="true">↗</span>
+              </button>
+              <button class="button button-light" id="cancel-edit" type="button">
+                取消编辑
+              </button>
+            </div>
+          </div>
+
+          <div class="upload-panel">
+            <label class="upload-box" id="upload-box" for="entry-photos">
+              <input
+                id="entry-photos"
+                name="photos"
+                type="file"
+                accept="image/*"
+                hidden
+              >
+              <span class="upload-symbol" aria-hidden="true">＋</span>
+              <strong>添加旅途照片</strong>
+              <span>点击选择一张照片</span>
+              <small>照片不超过 5 MB</small>
+              <div id="photo-preview" class="photo-preview"></div>
+            </label>
+            <p class="upload-tip">登录后，照片将上传到云端存储。</p>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <a class="brand" href="#home">
+      <img class="brand-mark" src="route-icon.svg" alt="">
+      <span>慢游手记</span>
+    </a>
+    <span>走慢一点，记住更多。</span>
+    <span>个人旅行记录练习项目</span>
+  </footer>
+
+<!-- 用于在底部显示登录状态 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>

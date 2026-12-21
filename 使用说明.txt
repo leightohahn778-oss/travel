@@ -1,0 +1,27 @@
+慢游手记 - Supabase 云端版
+
+你上传的原始项目是一个“旅行记录/旅行手记”网页，不是普通文章博客。
+我保留了原来的 HTML、CSS、页面布局、城市数据和图片资源，把原来只保存在浏览器 localStorage 的记录改为保存到 Supabase。
+
+文件说明：
+- index.html：原页面，增加管理员登录区域并加载模块脚本
+- styles.css：原页面样式，追加登录区域样式
+- script.js：云端登录、读取、新增、编辑、删除旅行记录和上传照片
+- supabase-config.js：你需要填写自己的 Project URL 和 Publishable key
+- 01-在Supabase运行.sql：创建旅行记录表、权限策略和照片存储桶
+
+操作步骤：
+1. 在 Supabase 的 SQL Editor 中新建查询，把“01-在Supabase运行.sql”全部复制进去并 Run。
+2. 打开 supabase-config.js，把两项占位文字替换为你自己的 Project URL 和 Publishable key。
+   只用 sb_publishable_ 开头的 Publishable key；绝对不要填 Secret key 或数据库密码。
+3. 将本文件夹中的所有文件和 images 文件夹上传到 GitHub 仓库根目录（保留目录结构）。
+4. GitHub Pages 部署完成后，打开网站，用你在 Supabase Authentication > Users 创建的邮箱和密码登录。
+5. 登录后即可新增、查看、编辑、删除自己的旅行记录；照片会上传到 Supabase Storage。
+
+重要说明：
+- 你之前创建的 public.articles 表是文章表；这个旅行手记项目需要额外创建 public.travel_entries 表，二者用途不同。不要删除 articles 表。
+- 旅行记录表启用了 RLS，只允许登录用户访问自己的记录。
+- 照片桶设置为公开读取，因此知道照片 URL 的人可能查看照片；但数据库中的旅行记录仍受 RLS 保护。
+- 现有旧版 localStorage 记录不会自动迁移到云端；原浏览器里的旧记录仍留在原浏览器存储中。需要迁移时可以另做导入。
+- 先在本地通过简单静态服务器测试，不要直接双击 index.html（ES 模块通常需要 http/https 环境）。GitHub Pages 是 https 环境，可以正常加载模块。
+- 如果 GitHub 仓库是公开的，Project URL 和 Publishable key 会随前端代码公开，这是预期设计；RLS 是保护数据的关键。不要上传 Secret key。
